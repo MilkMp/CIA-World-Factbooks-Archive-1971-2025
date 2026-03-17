@@ -1,9 +1,13 @@
 """
 Build StarDict dictionaries from CIA World Factbook SQLite databases.
 
+Per-field format: each (country, field) pair is a separate dictionary entry,
+matching the KOReader convention (one lookup = one fact). For example,
+"Afghanistan - Population" is its own entry.
+
 Generates two editions per year (1990-2025):
-  - General:    Full field text grouped by category
-  - Structured: Parsed numeric sub-values with units
+  - General:    Full field text (one entry per country+field)
+  - Structured: Parsed numeric sub-values with units (one entry per country+field)
 
 Output: data/stardict/<dict-name>/{.ifo, .idx, .dict.dz, .syn}
 
@@ -76,8 +80,8 @@ def esc(text):
     return html.escape(cleaned, quote=False)
 
 
-def build_headwords(name, iso, fips, iso_owner=None):
-    """Primary headword + ISO/FIPS synonyms.
+def build_country_codes(name, iso, fips, iso_owner=None):
+    """Return list of name/code prefixes for a country.
 
     iso_owner: dict mapping each ISO code -> canonical name of the country
     that "owns" that code (sovereign wins over territory).  When a FIPS
@@ -85,16 +89,22 @@ def build_headwords(name, iso, fips, iso_owner=None):
     dropped.  When an ISO code is shared (e.g. AU for Australia +
     territories), only the owner gets the synonym.
     """
-    words = [name]
+    codes = [name]
     if iso:
-        # Only add ISO if this country is the designated owner of that code
         if iso_owner is None or iso_owner.get(iso) == name:
-            words.append(iso)
+            codes.append(iso)
     if fips and fips != iso:
-        # Only add FIPS if it doesn't collide with any ISO code
         if iso_owner is None or fips not in iso_owner:
-            words.append(fips)
-    return words
+            codes.append(fips)
+    return codes
+
+
+def build_field_headwords(country_codes, field_name):
+    """Build headwords for a per-field entry.
+
+    Returns: ["Country Name - Field Name", "ISO - Field Name", ...]
+    """
+    return [f"{code} - {field_name}" for code in country_codes]
 
 
 def _dedup_entries(entries):
@@ -108,11 +118,9 @@ def _dedup_entries(entries):
     for headwords, body in entries:
         primary = headwords[0]
         if primary in seen:
-            # Merge: append body to existing entry
             idx = seen[primary]
             existing_hw, existing_body = result[idx]
-            merged_body = existing_body + body
-            # Union headwords (keep unique synonyms)
+            merged_body = existing_body + "\n" + body
             merged_hw = list(existing_hw)
             for w in headwords:
                 if w not in merged_hw:
@@ -139,46 +147,31 @@ def format_numeric(val, units):
 
 
 # ── Entry builders ──────────────────────────────────────────────────
-def build_general_html(rows):
-    """Build HTML from General query rows for one country.
-
-    rows: [(CategoryTitle, FieldName, Content, CategoryID, FieldID), ...]
-    """
-    parts = []
-    cur_cat = None
-    for cat, field, content, _cid, _fid in rows:
-        if not content or not content.strip():
-            continue
-        if cat != cur_cat:
-            cur_cat = cat
-            parts.append(f"<h3>{esc(cat)}</h3>")
-        parts.append(f"<b>{esc(field)}</b>: {esc(content)}<br>")
+def build_general_field_html(country_name, category, content):
+    """Build HTML for a single general field entry."""
+    parts = [
+        f"<i>{esc(country_name)}</i><br>",
+        f"<small>{esc(category)}</small><br><br>",
+        esc(content),
+    ]
     return "\n".join(parts)
 
 
-def build_structured_html(rows):
-    """Build HTML from Structured query rows for one country.
+def build_structured_field_html(country_name, category, field_name, sub_rows):
+    """Build HTML for a single structured field entry.
 
-    rows: [(CategoryTitle, FieldName, SubField, NumericVal, Units, TextVal,
-            CategoryID, FieldID, ValueID), ...]
+    sub_rows: [(SubField, NumericVal, Units, TextVal), ...]
     """
-    parts = []
-    cur_cat = None
-    cur_field = None
-    for cat, field, subfield, numval, units, textval, _cid, _fid, _vid in rows:
-        if cat != cur_cat:
-            cur_cat = cat
-            cur_field = None
-            parts.append(f"<h3>{esc(cat)}</h3>")
-        if field != cur_field:
-            cur_field = field
-            parts.append(f"<b>{esc(field)}</b><br>")
-        # Format value
+    parts = [
+        f"<i>{esc(country_name)}</i><br>",
+        f"<small>{esc(category)}</small><br><br>",
+    ]
+    for subfield, numval, units, textval in sub_rows:
         val_str = format_numeric(numval, units)
         if val_str is None and textval:
             val_str = esc(textval[:500]) + ("..." if len(textval) > 500 else "")
         if val_str:
-            parts.append(f"&nbsp;&nbsp;{esc(subfield)}: {val_str}<br>")
+            parts.append(f"<b>{esc(subfield)}</b>: {val_str}<br>")
     return "\n".join(parts)
 
 
@@ -202,7 +195,7 @@ def write_stardict(entries, year, edition, output_dir, dictzip=True):
     glos.setInfo(
         "description",
         f"CIA World Factbook {year} - {edition.title()} edition. "
-        f"{len(entries)} countries/territories. "
+        f"{len(entries)} entries (one per country+field). "
         f"Source: worldfactbookarchive.org",
     )
     glos.setInfo("website", "https://worldfactbookarchive.org/")
@@ -223,35 +216,38 @@ def write_stardict(entries, year, edition, output_dir, dictzip=True):
 
 # ── Year builders ───────────────────────────────────────────────────
 def build_general_dict(db, master, year, output_dir, dictzip, iso_owner=None):
-    """Build General edition for one year. Returns entry count or 0."""
+    """Build General edition for one year (per-field entries). Returns entry count or 0."""
     t0 = time.time()
     rows = db.execute(GENERAL_QUERY, (year,)).fetchall()
     if not rows:
         print(f"  {year} general:     SKIP (no data)")
         return 0
 
-    # Group by CountryID (unique per country per year) so distinct
-    # entities like East/West Germany get separate entries.
-    grouped = OrderedDict()
-    country_info = {}  # countryID -> (period_name, masterCountryID)
-    for coid, mcid, period_name, cat, field, content, cid, fid in rows:
-        grouped.setdefault(coid, []).append((cat, field, content, cid, fid))
-        country_info[coid] = (period_name, mcid)
+    # Group by (CountryID, FieldName) so each field is its own entry.
+    # field_key -> (period_name, mcid, category, content)
+    field_entries = OrderedDict()
+    for coid, mcid, period_name, cat, field, content, _cid, _fid in rows:
+        if not content or not content.strip():
+            continue
+        key = (coid, field)
+        if key in field_entries:
+            # Same field appearing twice (rare): append content
+            prev = field_entries[key]
+            field_entries[key] = (prev[0], prev[1], prev[2], prev[3] + "\n" + content)
+        else:
+            field_entries[key] = (period_name, mcid, cat, content)
 
     entries = []
-    for coid, country_rows in grouped.items():
-        period_name, mcid = country_info[coid]
+    for (coid, field_name), (period_name, mcid, cat, content) in field_entries.items():
         info = master.get(mcid)
         if not info:
             continue
         _canonical, iso, fips = info
-        headwords = build_headwords(period_name, iso, fips, iso_owner)
-        body = build_general_html(country_rows)
-        if body.strip():
-            entries.append((headwords, body))
+        codes = build_country_codes(period_name, iso, fips, iso_owner)
+        headwords = build_field_headwords(codes, field_name)
+        body = build_general_field_html(period_name, cat, content)
+        entries.append((headwords, body))
 
-    # Merge entries with duplicate primary headwords (e.g. Serbia 2008
-    # has two CountryIDs with the same name due to a code change).
     entries = _dedup_entries(entries)
 
     if not entries:
@@ -260,37 +256,36 @@ def build_general_dict(db, master, year, output_dir, dictzip, iso_owner=None):
 
     write_stardict(entries, year, "general", output_dir, dictzip)
     elapsed = time.time() - t0
-    print(f"  {year} general:     {len(entries):>3} entries ({elapsed:.1f}s)")
+    print(f"  {year} general:     {len(entries):>5} entries ({elapsed:.1f}s)")
     return len(entries)
 
 
 def build_structured_dict(db, master, year, output_dir, dictzip, iso_owner=None):
-    """Build Structured edition for one year. Returns entry count or 0."""
+    """Build Structured edition for one year (per-field entries). Returns entry count or 0."""
     t0 = time.time()
     rows = db.execute(STRUCTURED_QUERY, (year,)).fetchall()
     if not rows:
         print(f"  {year} structured:  SKIP (no data)")
         return 0
 
-    # Group by CountryID (unique per country per year) so distinct
-    # entities like East/West Germany get separate entries.
-    grouped = OrderedDict()
-    country_info = {}  # countryID -> (period_name, masterCountryID)
-    for coid, mcid, period_name, cat, field, sub, numval, units, textval, cid, fid, vid in rows:
-        grouped.setdefault(coid, []).append(
-            (cat, field, sub, numval, units, textval, cid, fid, vid)
-        )
-        country_info[coid] = (period_name, mcid)
+    # Group by (CountryID, FieldName) -> list of sub-values
+    field_entries = OrderedDict()
+    field_meta = {}  # (coid, field) -> (period_name, mcid, category)
+    for coid, mcid, period_name, cat, field, sub, numval, units, textval, _cid, _fid, _vid in rows:
+        key = (coid, field)
+        field_entries.setdefault(key, []).append((sub, numval, units, textval))
+        field_meta[key] = (period_name, mcid, cat)
 
     entries = []
-    for coid, country_rows in grouped.items():
-        period_name, mcid = country_info[coid]
+    for (coid, field_name), sub_rows in field_entries.items():
+        period_name, mcid, cat = field_meta[(coid, field_name)]
         info = master.get(mcid)
         if not info:
             continue
         _canonical, iso, fips = info
-        headwords = build_headwords(period_name, iso, fips, iso_owner)
-        body = build_structured_html(country_rows)
+        codes = build_country_codes(period_name, iso, fips, iso_owner)
+        headwords = build_field_headwords(codes, field_name)
+        body = build_structured_field_html(period_name, cat, field_name, sub_rows)
         if body.strip():
             entries.append((headwords, body))
 
@@ -302,7 +297,7 @@ def build_structured_dict(db, master, year, output_dir, dictzip, iso_owner=None)
 
     write_stardict(entries, year, "structured", output_dir, dictzip)
     elapsed = time.time() - t0
-    print(f"  {year} structured:  {len(entries):>3} entries ({elapsed:.1f}s)")
+    print(f"  {year} structured:  {len(entries):>5} entries ({elapsed:.1f}s)")
     return len(entries)
 
 

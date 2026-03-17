@@ -2,15 +2,15 @@
 
 > **Status**: Complete
 > **Location**: `etl/stardict/`
-> **Date**: 2026-02-28
+> **Date**: 2026-03-17
 
 ---
 
 ## Why This Exists
 
-[Issue #10](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/issues/10) included a request from the KOReader community for CIA Factbook data in StarDict format -- an open binary dictionary format supported by offline e-reader apps ([KOReader](https://koreader.rocks/), [GoldenDict](http://goldendict.org/), and others). The structured field parsing pipeline (see [DESIGN.md](../structured_parsing/DESIGN.md)) made this possible by decomposing raw text into queryable sub-values.
+[Issue #10](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/issues/10) included a request from the KOReader community for CIA Factbook data in StarDict format -- an open binary dictionary format supported by offline e-reader apps ([KOReader](https://koreader.rocks/), [GoldenDict](https://xiaoyifang.github.io/goldendict-ng/), and others). The structured field parsing pipeline (see [DESIGN.md](../structured_parsing/DESIGN.md)) made this possible by decomposing raw text into queryable sub-values.
 
-**72 dictionaries** cover 36 years (1990-2025) in two editions, totaling ~97 MB compressed. Each dictionary contains every country and territory the CIA published that year, searchable by name, ISO Alpha-2 code, or FIPS 10-4 code.
+**72 dictionaries** cover 36 years (1990-2025) in two editions, totaling ~253 MB compressed (~2.1M entries). Each (country, field) pair is its own dictionary entry, matching the per-field format used by KOReader's existing factbook dictionary. Entries are searchable by country name, ISO Alpha-2 code, or FIPS 10-4 code combined with the field name (e.g. "Afghanistan - Population").
 
 ---
 
@@ -19,7 +19,7 @@
 ```mermaid
 flowchart LR
     subgraph Sources
-        A[(factbook_field_values.db<br/>437 MB)]
+        A[(factbook.db<br/>662 MB)]
     end
 
     subgraph Builder
@@ -27,8 +27,8 @@ flowchart LR
     end
 
     subgraph Output
-        C[72 StarDict Dictionaries<br/>96.7 MB]
-        D[72 .tar.gz Tarballs<br/>96.6 MB]
+        C[72 StarDict Dictionaries<br/>253 MB]
+        D[72 .tar.gz Tarballs]
     end
 
     subgraph Validation
@@ -40,7 +40,7 @@ flowchart LR
     B --> C
     C -->|tar + gzip| D
     C --> E
-    D -->|GitHub Release v3.1| F[Download]
+    D -->|GitHub Release| F[Download]
 ```
 
 The builder reads from a single SQLite database that contains all 6 tables (MasterCountries, Countries, CountryCategories, CountryFields, FieldNameMappings, FieldValues). General edition uses `CountryFields.Content` (raw text); Structured edition uses `FieldValues` (parsed sub-values).
@@ -99,37 +99,32 @@ block-beta
 
 Each year produces two dictionaries:
 
+### Per-Field Format
+
+Each (country, field) pair is its own dictionary entry. Looking up "United States - Area" returns just that field's data, not the entire country profile. Headwords use the format `Country Name - Field Name`, with synonyms like `US - Area` for ISO/FIPS code lookups.
+
 ### General Edition
 
-Raw field text grouped by category. Preserves the CIA's original narrative descriptions.
+Raw field text preserving the CIA's original narrative descriptions. One entry per field.
 
 ```html
-<h3>Geography</h3>
-<b>Area</b>: total: 9,833,517 sq km
-land: 9,147,593 sq km
-water: 685,924 sq km<br>
-<b>Climate</b>: mostly temperate, but tropical
-in Hawaii and Florida...<br>
-
-<h3>People and Society</h3>
-<b>Population</b>: 341,963,408 (2025 est.)<br>
+<!-- Entry: "United States - Area" -->
+<i>United States</i><br>
+<small>Geography</small><br><br>
+total: 9,833,517 sq km | water: 685,924 sq km | land: 9,147,593 sq km
 ```
 
 ### Structured Edition
 
-Parsed sub-values from the FieldValues table. Compact, machine-readable format.
+Parsed sub-values from the FieldValues table. Compact, machine-readable format. One entry per field.
 
 ```html
-<h3>Geography</h3>
-<b>Area</b><br>
-&nbsp;&nbsp;total: 9,833,517 sq km<br>
-&nbsp;&nbsp;land: 9,147,593 sq km<br>
-&nbsp;&nbsp;water: 685,924 sq km<br>
-
-<h3>People and Society</h3>
-<b>Population</b><br>
-&nbsp;&nbsp;total: 341,963,408<br>
-&nbsp;&nbsp;growth_rate: 0.46%<br>
+<!-- Entry: "United States - Area" -->
+<i>United States</i><br>
+<small>Geography</small><br><br>
+<b>total</b>: 9,833,517 sq km<br>
+<b>land</b>: 9,147,593 sq km<br>
+<b>water</b>: 685,924 sq km<br>
 ```
 
 **When to use which:**
@@ -199,7 +194,7 @@ Both queries use `co.Name` (period-accurate CIA name) as the headword, not `mc.C
 
 ## Synonym Resolution
 
-Each dictionary entry can have up to 3 headwords: the country name, its ISO Alpha-2 code, and its FIPS 10-4 code. Two collision problems had to be solved:
+Each dictionary entry can have up to 3 headwords: `Country Name - Field`, `ISO - Field`, and `FIPS - Field` (e.g. "Afghanistan - Population", "AF - Population"). Two collision problems had to be solved for the code-based synonyms:
 
 ### Problem 1: ISO vs FIPS Collisions (98 cases)
 
@@ -291,29 +286,29 @@ All fixes applied to source databases (`factbook.db`, `factbook_field_values.db`
 
 ## Entry Counts & Sizes
 
-### Entries Per Year
+### Entries Per Year (General Edition)
 
 | Era | Years | Source Format | Entries/Year | Synonyms/Year |
 |-----|-------|---------------|-------------|---------------|
-| 1990-1991 | 2 | old/tagged text | 246-248 | 317-320 |
-| 1992 | 1 | colon text | 263 | 344 |
-| 1993-2000 | 8 | asterisk/atsign | 266-267 | 346-348 |
-| 2001-2005 | 5 | equals/HTML | 265-271 | 346-355 |
-| 2006-2020 | 15 | HTML | 259-268 | 333-349 |
-| 2021-2025 | 5 | JSON | 260 | 328-331 |
+| 1990-1991 | 2 | old/tagged text | 14,740-15,507 | 17,448-17,983 |
+| 1992 | 1 | colon text | 17,255 | 21,016 |
+| 1993-2000 | 8 | asterisk/atsign | 18,439-26,387 | 22,441-32,340 |
+| 2001-2005 | 5 | equals/HTML | 27,017-28,958 | 33,950-36,185 |
+| 2006-2020 | 15 | HTML | 28,951-37,163 | 36,306-47,611 |
+| 2021-2025 | 5 | JSON | 31,623-38,132 | 40,661-48,918 |
 
 ### Dictionary Size Progression
 
-| Year | General | Structured | Total |
-|------|---------|-----------|-------|
-| 1990 | 625 KB | 492 KB | 1,117 KB |
-| 1995 | 914 KB | 650 KB | 1,564 KB |
-| 2000 | 1,045 KB | 806 KB | 1,851 KB |
-| 2005 | 1,230 KB | 935 KB | 2,165 KB |
-| 2010 | 1,674 KB | 1,160 KB | 2,834 KB |
-| 2015 | 2,140 KB | 1,540 KB | 3,680 KB |
-| 2020 | 2,593 KB | 1,765 KB | 4,358 KB |
-| 2025 | 2,222 KB | 1,443 KB | 3,665 KB |
+| Year | Gen Entries | Gen Size | Struct Entries | Struct Size |
+|------|------------|----------|---------------|-------------|
+| 1990 | 15,507 | 1,564 KB | 14,569 | 1,364 KB |
+| 1995 | 19,343 | 2,164 KB | 18,750 | 1,730 KB |
+| 2000 | 25,724 | 2,973 KB | 24,681 | 2,649 KB |
+| 2005 | 28,728 | 3,401 KB | 27,873 | 3,063 KB |
+| 2010 | 30,805 | 4,064 KB | 29,907 | 3,545 KB |
+| 2015 | 36,793 | 5,035 KB | 36,468 | 4,415 KB |
+| 2020 | 36,456 | 5,477 KB | 36,182 | 4,653 KB |
+| 2025 | 31,623 | 4,655 KB | 31,440 | 4,023 KB |
 
 General edition is consistently larger because it contains full narrative text. Structured is more compact with only parsed sub-values. The 2025 drop reflects the CIA's format simplification in the JSON era.
 
@@ -327,19 +322,19 @@ General edition is consistently larger because it contains full narrative text. 
 |---|------|---------------|
 | 1 | File presence | All 288 files exist (4 per dict x 72) |
 | 2 | No empty entries | Every entry has content |
-| 3 | DB count match | Entry counts match database for all 36 years |
-| 4 | H3 tags | Every entry has category headings |
-| 5 | Gen/Struct match | Same country list in both editions per year |
+| 3 | DB count match | Per-field entry counts match database for all 36 years |
+| 4 | Category tag | Every entry contains a category label |
+| 5 | Gen/Struct field match | Same field set in both editions per year |
 | 6 | No duplicates | No repeated headwords within a dictionary |
-| 7 | Min size | No entries under 50 bytes |
-| 8 | ISO synonyms | 15 critical country codes resolve correctly |
+| 7 | Min size | No entries under 30 bytes |
+| 8 | ISO synonyms | 15 critical country codes resolve correctly in field headwords |
 | 9 | HTML balance | Opening/closing tag counts match |
 | 10 | Edition differs | General and Structured content is distinct |
 | 11 | Ground truth | 50 data points verified against authoritative sources |
 | 12 | Sub-fields | 20 countries have structured sub-values |
 | 13 | Historical names | Soviet Union (1990), Yugoslavia (1991), Czechia (2025) |
-| 14 | Encoding | 0 replacement characters across 330M bytes |
-| 15 | Name match | All database country names present in dictionaries |
+| 14 | Encoding | 0 replacement characters across all dictionaries |
+| 15 | Name match | All database country names present in headwords |
 | 16 | Round-trip read | pyglossary reads back all entries correctly |
 
 **Confidence score: 99.5%** -- see [VALIDATION_REPORT.md](VALIDATION_REPORT.md) for full details.
