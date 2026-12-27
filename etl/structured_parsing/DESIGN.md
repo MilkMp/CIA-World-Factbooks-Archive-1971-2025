@@ -7,8 +7,8 @@
 
 ## Why This Exists
 
-[Issue #10](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/issues/10)
-(see also [#9](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/issues/9))
+[Issue #10](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/issues/10)
+(see also [#9](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/issues/9))
 pointed out that while our fields are stored as raw text, they contain more structure
 than it appears — and directed us to
 [iancoleman/cia_world_factbook_api](https://github.com/iancoleman/cia_world_factbook_api),
@@ -600,7 +600,7 @@ Database rebuild with expanded parsing coverage:
 
 ### v3.3 (2026-03-04)
 
-Two data consistency fixes driven by community review ([Issue #15](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/issues/15)):
+Two data consistency fixes driven by community review ([Issue #15](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/issues/15)):
 
 - **IsComputed column**: Added `IsComputed INTEGER NOT NULL DEFAULT 0` to FieldValues.
   Flags values derived by the parser (e.g. life expectancy `total_population` averaged
@@ -615,7 +615,7 @@ Two data consistency fixes driven by community review ([Issue #15](https://githu
 
 ### v3.2 (2026-02-28)
 
-Driven by community feedback on [Issue #10](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/issues/10).
+Driven by community feedback on [Issue #10](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/issues/10).
 
 **SourceFragment column** — Every FieldValues row now includes the exact substring of
 `CountryFields.Content` that the parser matched to produce that value. Enables debugging
@@ -652,7 +652,7 @@ like `0-14 years:`, `lowest 10%:`, or unlabeled totals.
 
 **Content delimiter migration** — `CountryFields.Content` now uses pipe (`|`) delimiters
 between sub-fields across all eras, replacing the previous space-joining that made sub-field
-boundaries ambiguous. Community feedback ([Issue #10](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/issues/10))
+boundaries ambiguous. Community feedback ([Issue #10](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/issues/10))
 correctly identified that collapsing original newlines to spaces loses structural information.
 
 Changes by era:
@@ -671,7 +671,7 @@ The 2015-2020 era already proved pipe compatibility across the entire stack.
 ### v3.1 (2026-02-28)
 
 StarDict dictionaries release (72 offline dictionaries for KOReader/GoldenDict).
-See [release notes](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/releases/tag/v3.1).
+See [release notes](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/releases/tag/v3.1).
 
 ### v3.2 (2026-02-28)
 

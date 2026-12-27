@@ -7,8 +7,8 @@ from PIL import Image
 from playwright.async_api import async_playwright
 
 BASE = "https://worldfactbookarchive.org"
-OUT = "C:/Users/user/CIA_Factbook_Archive/docs/screenshots"
-WEBAPP_IMG = "C:/Users/user/cia-factbook-webapp/webapp/static/img/screenshots"
+OUT = "C:/Users/milan/CIA_Factbook_Archive/docs/screenshots"
+WEBAPP_IMG = "C:/Users/milan/cia-factbook-webapp/webapp/static/img/screenshots"
 
 # (name, path, extra_wait_ms, full_page)
 PAGES = [

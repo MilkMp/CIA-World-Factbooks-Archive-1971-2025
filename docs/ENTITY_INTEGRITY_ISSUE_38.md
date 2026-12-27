@@ -1,6 +1,6 @@
 # Entity classification and legacy identity audit — issue 38
 
-Audit date: 22 September 2026. Related issue: [#38](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/issues/38).
+Audit date: 22 September 2026. Related issue: [#38](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/issues/38).
 
 ## Findings and corrections
 

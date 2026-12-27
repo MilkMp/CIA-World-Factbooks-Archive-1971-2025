@@ -2,24 +2,29 @@
 
 ## Overview
 
-The CIA World Factbook Archive uses a normalized relational schema with 5 tables. The design prioritizes faithful preservation of the original data while enabling cross-year analysis through the `MasterCountries` and `FieldNameMappings` lookup tables.
+Version 4.0 covers 1971-2025 in one SQLite file, `factbook.db`. The six core tables are the same as in v3.5, so queries written for 1990-2025 still run. Three columns were added to `Countries`, and seven tables and one view were added for the 1971-1989 print issues. They are described under [Added in v4.0](#added-in-v40-1971-1989-print-issues). Column types below are shown as in the original SQL Server build; in the SQLite file they are INTEGER, TEXT and REAL.
 
 ## Entity-Relationship Diagram
 
 ```
-MasterCountries (281 rows)
+MasterCountries (294 rows)
   |
-  |-- 1:N --> Countries (9,500 rows)
+  |-- 1:N --> Countries (13,251 rows: one per entity per year, main issue)
   |             |
-  |             |-- 1:N --> CountryCategories (83,599 rows)
+  |             |-- 1:N --> CountryCategories (115,460 rows)
   |             |             |
-  |             |             |-- 1:N --> CountryFields (1,061,341 rows)
+  |             |             |-- 1:N --> CountryFields (1,302,004 rows)
+  |             |                           |
+  |             |                           |-- 1:N --> FieldValues (1,859,837 rows)
+  |             |                           |-- 1:1 --> PrintFieldSources (230,579 rows, 1971-1989 only)
   |             |
-  |             |-- 1:N --> CountryFields (via CountryID)
+  |             |-- N:1 --> Editions (63 rows) via EditionKey
   |
+  |-- 1:N --> AltCountries (1,499 rows: second issue of a year)
   |-- self-ref (AdministeringMasterCountryID)
 
-FieldNameMappings (1,132 rows) -- standalone lookup, joins on FieldName
+FieldNameMappings (3,118 rows) -- standalone lookup, joins on FieldName
+WithheldEntries (58 rows)      -- entries cut from the released 1971-1974 scans
 ```
 
 ## Tables
@@ -47,13 +52,18 @@ One row per entity per year. Links to MasterCountries for cross-year identity.
 | Column | Type | Description |
 |--------|------|-------------|
 | CountryID | INT IDENTITY | Primary key |
-| Year | INT | Factbook edition year (1990-2025) |
+| Year | INT | Factbook edition year (1971-2025) |
 | Code | NVARCHAR(10) | FIPS code as it appeared in that year's data |
 | Name | NVARCHAR(200) | Country name as it appeared in that year |
-| Source | NVARCHAR(50) | Data source: "text", "html", or "json" |
+| Source | NVARCHAR(50) | Data source: "pdf" (print issue read from a scan), "text", "html", "json", or "withheld" (placeholder, no fields) |
 | MasterCountryID | INT | FK to MasterCountries |
+| EditionKey | TEXT | FK to Editions, for example `1975-07` or `1990` (new in v4.0) |
+| PrintedName | TEXT | Name as printed in a 1971-1989 issue (new in v4.0) |
+| SourceKey | TEXT | Stable key of the entry in the print source (new in v4.0) |
 
 **Indexes:** Year, Code.
+
+For years with two print issues (1971, 1973-1979), `Countries` holds the main issue only, so there is still one row per entity per year. The other issue is in `AltCountries`; the `AllCountries` view gives both.
 
 ### 3. CountryCategories
 
@@ -122,6 +132,59 @@ Structured sub-values parsed from `CountryFields.Content`. Each CountryFields ro
 **Indexes:** FieldID, SubField, NumericVal (WHERE NOT NULL).
 
 **IsComputed flag:** Most values are extracted directly from `CountryFields.Content` (`IsComputed = 0`). A small number of values are computed from neighboring sub-values when the source text does not include them explicitly (e.g. total life expectancy averaged from male and female values in pre-1995 data). These are flagged with `IsComputed = 1` so consumers can distinguish extracted values from derived ones.
+
+## Added in v4.0 (1971-1989 print issues)
+
+### 7. Editions
+
+One row per edition: 27 print issues (1971-1989) and 36 digital editions (1990-2025).
+
+| Column | Type | Description |
+|--------|------|-------------|
+| EditionKey | TEXT | Primary key: `YYYY-MM` for print issues, `YYYY` for digital editions |
+| Year, IssueMonth | INTEGER | Edition year; month for print issues |
+| Kind | TEXT | `print` or `digital` |
+| Title | TEXT | Title of the publication at the time, for example "National Basic Intelligence Factbook" |
+| Label | TEXT | Display label, for example "July 1975" |
+| IsPrimary | INTEGER | 1 for the main issue of the year (the one in `Countries`) |
+| SortOrder | INTEGER | Chronological order, 1-63 |
+| Distribution | TEXT | `government` for the seven 1971-1974 issues, which were not sold to the public |
+| SourceNote | TEXT | Where the scan came from and what was withheld |
+
+### 8. AltCountries and the AllCountries view
+
+`AltCountries` (1,499 rows) has the same columns as `Countries` plus `AltReason`. It holds the entries of the second issue of a year (`second_issue`, 1,494 rows) and five entries that repeat an identity within one issue (`repeated_identity`). Their fields are in `CountryFields` under the same `CountryID`.
+
+`AllCountries` is a view over both tables (14,750 rows) with `IsPrimary` and `AltReason`. Use it when you want every issue; use `Countries` when you want one entry per entity per year.
+
+### 9. PrintFieldSources
+
+One row for each 1971-1989 field (230,579 rows): where it was read from.
+
+| Column | Type | Description |
+|--------|------|-------------|
+| FieldID | INTEGER | FK to CountryFields |
+| FieldKey | TEXT | Stable key of the field in the print source |
+| SourceID | TEXT | Identifier of the scan (CIA Reading Room document number or library scan id) |
+| PDFPage | INTEGER | Page of the scan the field was read from |
+| OriginalCaption | TEXT | Heading as printed |
+| ModernTopic | TEXT | Matching modern Factbook topic, where one exists |
+| MappingStatus | TEXT | How the printed heading relates to a modern field, for example `modern_equivalent` (194,172), `historical_only` (18,082), `modern_component` (10,270), `needs_review` (5,389) |
+| NumericComparable | INTEGER | 1 if the values can be compared with the modern field |
+
+### 10. WithheldEntries
+
+58 entries that the CIA cut from the released 1971-1974 scans (for example Canada, Israel and the United Kingdom). Each row names the issue, the entity, the scan and page where the gap is, how many pages were withheld, and the basis for identifying it. These entries have a placeholder row in `Countries`/`AltCountries` with `Source = 'withheld'` and no fields.
+
+### 11. DatasetInfo, ReleaseBuildLog, ISOCountryCodes
+
+- `DatasetInfo` (Key, Value): version, coverage, licence and build counts.
+- `ReleaseBuildLog` (FieldKey, Action, Note): 8,492 print fields where the release build chose between two reviewed versions of the text, with the reason.
+- `ISOCountryCodes` (250 rows): ISO 3166-1 alpha-2, alpha-3 and numeric codes with names.
+
+### 12. CountryFieldsFTS
+
+FTS5 full-text index over `CountryFields.Content` (1,302,004 rows). See the [SQLite FTS5 documentation](https://www.sqlite.org/fts5.html) for query syntax.
 
 ## Key Relationships
 

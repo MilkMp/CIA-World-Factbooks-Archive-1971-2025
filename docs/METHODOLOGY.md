@@ -4,6 +4,8 @@ Complete documentation of how the CIA World Factbook Archive was built, validate
 
 > **Data Integrity:** No Factbook content is added or altered. The parsing process structures the CIA's raw text into queryable fields — removing formatting artifacts, sectioning headers, and deduplicating noise lines — but the actual data values are exactly as the CIA published them. Original field names are preserved in the database; canonical name mappings live in a separate `FieldNameMappings` lookup table. The only additions to the source data are reference lookup tables (FIPS-to-ISO code mappings, entity classifications, COCOM regional assignments) that sit alongside the original data, not inside it.
 
+> **Version 4.0 (1971-2025):** Sections 1-8 describe how the 1990-2025 editions were collected and parsed, and they still apply to those years. The 1971-1989 print issues were added in v4.0 by a different route, described in [section 9](#9-the-1971-1989-print-issues-v40).
+
 ## Table of Contents
 
 1. [Source Collection](#1-source-collection)
@@ -14,6 +16,7 @@ Complete documentation of how the CIA World Factbook Archive was built, validate
 6. [Entity Type Classification](#6-entity-type-classification)
 7. [Validation & Quality Assurance](#7-validation--quality-assurance)
 8. [Known Limitations](#8-known-limitations)
+9. [The 1971-1989 Print Issues (v4.0)](#9-the-1971-1989-print-issues-v40)
 
 ---
 
@@ -552,7 +555,7 @@ Germany's GDP data for 1994-1996 was stored under the field name "Germany" (a se
 
 ### v3.3 Data Consistency Fixes
 
-Two data inconsistencies reported by community review ([Issue #15](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/issues/15)):
+Two data inconsistencies reported by community review ([Issue #15](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/issues/15)):
 
 #### FieldNameMappings Coverage Gap
 
@@ -611,3 +614,36 @@ FROM FieldValues;
 ### Entity Resolution
 - **Some historical entities have no MasterCountryID** — dissolved states or very old entries may not link to the master table (NULL foreign key)
 - **Name matching is fuzzy** — the 1990s text parser occasionally mismatches countries with very similar names
+
+---
+
+## 9. The 1971-1989 Print Issues (v4.0)
+
+### Sources
+
+The 1971-1989 editions exist only as printed books. The archive uses 27 issues: seven semiannual issues of the government-only *Basic Intelligence Factbook* (June 1971 to July 1974; the January 1972 issue has not been found), eleven issues of the *National Basic Intelligence Factbook* (1975-1980), and nine annual issues of *The World Factbook* (1981-1989). The 1971-1974 issues are sanitized scans released through the CIA Reading Room; later issues come from library scans. The scan for every field is named in `PrintFieldSources` (`SourceID`, `PDFPage`). The scans themselves are not part of this repository or the database.
+
+### Reading the pages
+
+Each issue was read by OCR, split into entries by their printed headings, and split into fields by the printed captions. The text was then checked in several review rounds against the page images: split words and wrapped lines were joined, misread digits and lost decimal points were corrected against the scan, fields that ran on into the next heading or into map labels were cut at the right place, and duplicate captures of the same entry were removed. Counts for each round are recorded in `DatasetInfo`.
+
+### What "as printed" means here
+
+The digital editions are stored exactly as the CIA published them. The print issues are a transcription, so they can contain reading errors that the digital years cannot. Printed headings are kept as printed (`PrintFieldSources.OriginalCaption`) and mapped to modern field names in `FieldNameMappings`, and `MappingStatus` says how close the match is. Where two reviewed versions of a field's text disagreed, the release build followed a fixed rule; the 8,492 affected fields and the reason for each are listed in `ReleaseBuildLog`.
+
+### Two issues in one year
+
+For 1971 and 1973-1979 two issues exist. The main issue (December for 1971, July for the others) is in `Countries`, so a query by year returns one entry per entity as it does for 1990-2025. The other issue is in `AltCountries`.
+
+### Withheld entries
+
+The released 1971-1974 scans have pages cut out. 58 entries are known to be missing for this reason and are listed in `WithheldEntries` with the scan page where the gap occurs.
+
+### Limitations specific to 1971-1989
+
+- OCR errors remain, especially in numbers set in small type and in tables.
+- 5,389 fields have a heading whose modern equivalent is still marked `needs_review`.
+- Structured numeric values (`FieldValues`) exist for 74,714 values in the print years; many print fields have text only.
+- Text fields only. Maps, flags and page images from the print issues are not included in v4.0.
+
+The optional research database (`factbook-research-v4.0.sqlite`, on the v4.0 release) holds the reading and correction record behind these fields.

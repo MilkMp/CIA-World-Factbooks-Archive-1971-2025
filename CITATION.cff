@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this dataset, please cite it as below."
+type: dataset
+title: "CIA World Factbook Archive 1971-2025"
+version: "4.0"
+date-released: "2026-12-27"
+authors:
+  - family-names: "Milkovich"
+    given-names: "Milan"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.18884612"
+    description: "Concept DOI; always resolves to the newest version"
+repository-code: "https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025"
+url: "https://worldfactbookarchive.org"
+license: CC0-1.0
+keywords:
+  - CIA World Factbook
+  - country profiles
+  - historical statistics
+  - SQLite
+  - open data
+abstract: >-
+  Structured archive of the CIA World Factbook from 1971 to 2025: 63 editions,
+  294 entities, 1,302,004 data fields and 1,859,837 structured sub-values in
+  one SQLite database. The database is dedicated to the public domain (CC0 1.0);
+  the code in the repository is under the MIT licence.

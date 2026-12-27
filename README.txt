@@ -1,7 +1,8 @@
 CIA WORLD FACTBOOK ARCHIVE
 ==========================
-36 years of data (1990-2025) — 281 entities, 1,071,603 fields
-1,775,588 structured sub-values parsed from raw text (2,599 sub-fields)
+55 years of data (1971-2025), 63 editions: 294 entities, 1,302,004 fields
+1,859,837 structured sub-values parsed from raw text
+1971-1989 were read from scans of the print issues; see docs/METHODOLOGY.md section 9
 Live: https://worldfactbookarchive.org
 
 DATABASE SCHEMA:
@@ -9,10 +10,12 @@ DATABASE SCHEMA:
   Countries         -> Year, Code, Name, Source, MasterCountryID (FK)
   CountryCategories -> CountryID, CategoryTitle
   CountryFields     -> CategoryID, CountryID, FieldName, Content
-  FieldNameMappings -> RawFieldName, CanonicalFieldName (maps 1,132 variants to 416 canonical names)
+  FieldNameMappings -> RawFieldName, CanonicalFieldName (maps 3,118 variants to 2,143 canonical names)
+  Editions, AltCountries, PrintFieldSources, WithheldEntries -> added in v4.0 for 1971-1989
+                       (see docs/DATABASE_SCHEMA.md)
   FieldValues       -> FieldID, SubField, NumericVal, Units, TextVal, DateEst, SourceFragment, IsComputed
 
-  MasterCountries centralizes country identity across all 36 years.
+  MasterCountries centralizes country identity across all 55 years.
   CanonicalCode = original FIPS 10-4 code (preserved for reference)
   ISOAlpha2     = ISO 3166-1 Alpha-2 code (international standard)
   Source: NGA GEC crosswalk via github.com/mysociety/gaze
@@ -25,12 +28,12 @@ KEY QUERY — Snapshot of all factbook content with country metadata:
   FROM MasterCountries mc
   JOIN CountryFields cf ON mc.MasterCountryID = cf.CountryID
 
-  This joins the master country table to all 1,071,603 field entries,
+  This joins the master country table to all 1,302,004 field entries,
   giving you every piece of data in the archive with its country context.
 
 DATABASES:
   SQL Server:  CIA_WorldFactbook on localhost (Windows Auth, ODBC Driver 18)
-  SQLite:      data/factbook.db (~662 MB, all tables + FTS5 + ISOCountryCodes)
+  SQLite:      data/factbook.db (~753 MB, all tables + FTS5 + ISOCountryCodes)
 
   factbook.db is a self-contained database used by the webapp and for distribution.
   SQL Server is the canonical source for ETL.
@@ -60,7 +63,7 @@ ETL SCRIPTS (in etl/, run in order):
   Step 2: load_gutenberg_years.py  Parses 1990-2001 text from Project Gutenberg
   Step 3: reload_json_years.py     Loads 2021-2025 JSON from factbook GitHub repo
   Step 4: classify_entities.py     Auto-classifies entities (sovereign/territory/etc.)
-  Step 5: build_field_mappings.py  Maps 1,132 field name variants to 416 canonical names
+  Step 5: build_field_mappings.py  Maps field name variants to canonical names (3,118 to 2,143 in v4.0)
   Step 6: export_to_sqlite.py      Exports SQL Server to SQLite
   Step 7: structured_parsing/parse_field_values.py  Parses text blobs into typed sub-values
   Step 8: structured_parsing/export_field_values_to_sqlite.py  Exports to SQLite
@@ -72,7 +75,7 @@ VALIDATION (in scripts/):
 
 STARDICT DICTIONARIES (for KOReader / GoldenDict / offline use):
   etl/stardict/build_stardict.py   Builds StarDict (.ifo/.idx/.dict.dz) dictionaries
-  Generates 72 dictionaries: 36 years x 2 editions (General + Structured)
+  Generates 72 dictionaries: 36 years (1990-2025) x 2 editions (General + Structured)
   General:    full field text grouped by category
   Structured: parsed numeric sub-values with units from FieldValues
   Run: python etl/stardict/build_stardict.py
@@ -91,7 +94,7 @@ UTILITIES:
 HOW TO USE:
   Option 1: Visit https://worldfactbookarchive.org (live webapp)
   Option 2: Run locally:
-    cd C:\Users\user\CIA_Factbook_Archive
+    cd CIA_Factbook_Archive
     python -m uvicorn webapp.main:app --port 8080
   Option 3: Open notebooks/factbook_analysis.ipynb in VS Code
   Option 4: Open queries/factbook_powerbi_queries.sql in SSMS
