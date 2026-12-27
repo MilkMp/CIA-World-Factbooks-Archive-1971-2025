@@ -277,7 +277,8 @@ def validate():
     """Compare our cocom.py against official DoD assignments."""
     # Import our current mapping
     import sys
-    sys.path.insert(0, 'c:/Users/user/CIA_Factbook_Archive')
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from webapp.cocom import COCOM as OUR_COCOM
 
     print("=" * 72)

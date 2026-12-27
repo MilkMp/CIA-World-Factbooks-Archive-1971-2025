@@ -7,8 +7,12 @@ from PIL import Image
 from playwright.async_api import async_playwright
 
 BASE = "https://worldfactbookarchive.org"
-OUT = "C:/Users/user/CIA_Factbook_Archive/docs/screenshots"
-WEBAPP_IMG = "C:/Users/user/cia-factbook-webapp/webapp/static/img/screenshots"
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(REPO, "docs", "screenshots")
+WEBAPP_IMG = os.environ.get(
+    "FACTBOOK_WEBAPP_IMG",
+    os.path.join(os.path.dirname(REPO), "cia-factbook-webapp", "webapp", "static", "img", "screenshots"),
+)
 
 MAP_PAGES = [
     ("regional_dashboard", "/analysis/regional", 6000),

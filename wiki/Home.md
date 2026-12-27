@@ -1,8 +1,8 @@
-# CIA World Factbooks Archive 1990-2025
+# CIA World Factbook Archive 1971-2025
 
-A complete, structured archive of the CIA World Factbook spanning **36 years** (1990-2025), covering **281 entities** with over **1 million data fields** in a normalized SQLite database.
+A complete, structured archive of the CIA World Factbook spanning **55 years** (1971-2025, 63 editions), covering **294 entities** with **1.3 million data fields** in a normalized SQLite database.
 
-The CIA World Factbook was discontinued on **February 4, 2026**. This archive preserves every edition published since 1990 in a structured, queryable format.
+The CIA World Factbook was discontinued on **February 4, 2026**. This archive preserves the 36 digital editions published since 1990 and 27 print issues from 1971-1989, read from released scans, in a structured, queryable format.
 
 An interactive web application for exploring this archive is available at **[worldfactbookarchive.org](https://worldfactbookarchive.org/)**. The website queries the database to let users browse countries, compare fields across years, view rankings, track historical trends, and perform full-text search across all 36 editions.
 
@@ -12,14 +12,14 @@ An interactive web application for exploring this archive is available at **[wor
 
 | Metric | Value |
 |--------|-------|
-| **Years covered** | 1990-2025 (36 editions) |
-| **Entities** | 281 (190 sovereign states, 67 territories, 6 disputed, and more) |
-| **Country-year records** | 9,536 |
-| **Data fields** | 1,071,601 |
-| **Structured sub-values** | 1,775,588 (parsed from raw text) |
-| **Field name variants** | 1,132 mapped to 416 canonical names |
-| **Database size** | ~662 MB (SQLite with FTS5 index) |
-| **License** | MIT (code) / Public Domain (data) |
+| **Years covered** | 1971-2025 (63 editions: 27 print issues, 36 digital) |
+| **Entities** | 294 |
+| **Edition entries** | 14,692 |
+| **Data fields** | 1,302,004 |
+| **Structured sub-values** | 1,859,837 (parsed from raw text) |
+| **Field name variants** | 3,118 mapped to 2,143 canonical names |
+| **Database size** | ~753 MB (SQLite with FTS5 index) |
+| **License** | MIT (code) / CC0 1.0 (data) |
 | **DOI** | [10.5281/zenodo.18884612](https://doi.org/10.5281/zenodo.18884612) |
 
 ---
@@ -27,10 +27,10 @@ An interactive web application for exploring this archive is available at **[wor
 ## Wiki Pages
 
 - **[Database Schema](Database-Schema)** -- Tables, columns, relationships, and how to query the SQLite file
-- **[Data Sources & Formats](Data-Sources-and-Formats)** -- Where the data came from and the 7+ format variants across 36 years
-- **[Field Name Mappings](Field-Name-Mappings)** -- How 1,132 field name variants normalize to 416 canonical names
+- **[Data Sources & Formats](Data-Sources-and-Formats)** -- Where the data came from and the 7+ format variants across the digital years
+- **[Field Name Mappings](Field-Name-Mappings)** -- How field name variants normalize to canonical names
 - **[ETL Pipeline](ETL-Pipeline)** -- How raw Factbook editions were parsed and loaded
-- **[Entity Coverage](Entity-Coverage)** -- 281 entities, dissolved states, entity types, and year-by-year coverage
+- **[Entity Coverage](Entity-Coverage)** -- 294 entities, dissolved states, entity types, and year-by-year coverage
 - **[Structured Sub-Values (FieldValues)](Structured-Sub-Values)** -- Machine-readable numeric values parsed from raw text blobs
 - **[Query Examples](Query-Examples)** -- Ready-to-use SQL queries for common analysis tasks
 - **[Known Quirks & Limitations](Known-Quirks)** -- Format edge cases, data gaps, and encoding issues
@@ -47,4 +47,4 @@ The only additions are reference lookup tables (FIPS-to-ISO code mappings, entit
 
 ## Citation
 
-> Milkovich, M. (2026). *CIA World Factbooks Archive 1990-2025* [Dataset]. Zenodo. https://doi.org/10.5281/zenodo.18884612
+> Milkovich, M. (2026). *CIA World Factbook Archive 1971-2025* (Version 4.0) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.18884612

@@ -18,7 +18,7 @@ CONN_STR = (
     "TrustServerCertificate=yes;"
 )
 
-REPO_DIR = r"C:\Users\user\CIA-World-Factbooks-Archive-1990-2025\data"
+REPO_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 BATCH_SIZE = 1000  # rows per INSERT statement
 
 

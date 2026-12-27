@@ -1,6 +1,6 @@
 # Database Schema
 
-The archive is stored in a single SQLite file (`factbook.db`, ~662 MB) with 6 core tables plus a full-text search index.
+The archive is stored in a single SQLite file (`factbook.db`, ~753 MB) with 6 core tables plus a full-text search index. Version 4.0 adds tables for the 1971-1989 print issues (`Editions`, `AltCountries`, `PrintFieldSources`, `WithheldEntries`); see [docs/DATABASE_SCHEMA.md](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/blob/main/docs/DATABASE_SCHEMA.md).
 
 ---
 
@@ -9,15 +9,15 @@ The archive is stored in a single SQLite file (`factbook.db`, ~662 MB) with 6 co
 ```
 MasterCountries (281)
     |
-    +--> Countries (9,536)           one per entity per year
+    +--> Countries (13,251)          one per entity per year
              |
              +--> CountryCategories (83,682)    section headings
              |        |
-             |        +--> CountryFields (1,071,601)    the actual data
+             |        +--> CountryFields (1,302,004)    the actual data
              |                  |
-             |                  +--> FieldValues (1,775,588)    parsed sub-values
+             |                  +--> FieldValues (1,859,837)    parsed sub-values
              |
-             +--> FieldNameMappings (1,132)    field name standardization (lookup)
+             +--> FieldNameMappings (3,118)    field name standardization (lookup)
 
 ISOCountryCodes (250)    reference table, not linked by FK
 ```
@@ -27,7 +27,7 @@ ISOCountryCodes (250)    reference table, not linked by FK
 ## Tables
 
 ### MasterCountries
-The canonical list of 281 entities that appear across all 36 years.
+The canonical list of 294 entities that appear across the 55 years.
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -44,7 +44,7 @@ One row per entity per year. Links entities to their yearly data.
 | Column | Type | Description |
 |--------|------|-------------|
 | CountryID | INTEGER PK | Unique country-year identifier |
-| Year | INTEGER | Edition year (1990-2025) |
+| Year | INTEGER | Edition year (1971-2025) |
 | Code | TEXT | Country code as it appeared that year |
 | Name | TEXT | Country name as it appeared that year |
 | Source | TEXT | Data source (`gutenberg`, `wayback`, `json`, `cia_original`) |
@@ -70,7 +70,7 @@ The main data table. Each row is one field for one country in one year.
 | FieldName | TEXT | Field name as published (e.g. `Population`, `GDP - real growth rate`) |
 | Content | TEXT | The raw text value, exactly as the CIA published it |
 
-**This table contains ~263 MB of text data** -- the full content of every Factbook field across 36 years.
+**This table contains ~263 MB of text data** -- the full content of every Factbook field across 55 years.
 
 ### FieldValues
 Machine-readable sub-values parsed from CountryFields.Content. See [Structured Sub-Values](Structured-Sub-Values) for details.

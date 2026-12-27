@@ -10,7 +10,7 @@ The 2026 reader refresh is documented in [READER_VALIDATION_REPORT.md](READER_VA
 
 ## Why This Exists
 
-[Issue #10](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/issues/10) included a request from the KOReader community for CIA Factbook data in StarDict format -- an open binary dictionary format supported by offline e-reader apps ([KOReader](https://koreader.rocks/), [GoldenDict](https://xiaoyifang.github.io/goldendict-ng/), and others). The structured field parsing pipeline (see [DESIGN.md](../structured_parsing/DESIGN.md)) made this possible by decomposing raw text into queryable sub-values.
+[Issue #10](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/issues/10) included a request from the KOReader community for CIA Factbook data in StarDict format -- an open binary dictionary format supported by offline e-reader apps ([KOReader](https://koreader.rocks/), [GoldenDict](https://xiaoyifang.github.io/goldendict-ng/), and others). The structured field parsing pipeline (see [DESIGN.md](../structured_parsing/DESIGN.md)) made this possible by decomposing raw text into queryable sub-values.
 
 **72 dictionaries** were originally built for 36 years (1990-2025) in two editions, totaling ~253 MB compressed (~2.1M entries). Their per-field organization differs from KOReader's category-based 2014 Factbook dictionary. Entries are searchable by country name, ISO Alpha-2 code, or FIPS 10-4 code combined with the field name (e.g. "Afghanistan - Population").
 
@@ -365,7 +365,7 @@ Output goes to `data/stardict/`. Each dictionary is a directory with 4 files.
 
 ### Install on KOReader
 
-1. Download the `.tar.gz` from the [GitHub Release](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/releases)
+1. Download the `.tar.gz` from the [GitHub Release](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/releases)
 2. Extract the archive
 3. Copy the dictionary folder to `koreader/data/dict/` on your device
 4. Open any book, long-press a country name to look it up

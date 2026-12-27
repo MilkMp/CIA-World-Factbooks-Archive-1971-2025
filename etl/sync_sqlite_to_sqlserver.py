@@ -42,7 +42,7 @@ def sync_country_fields(sc, mc, sql_conn, years, dry_run=False):
     1990-1995 Gutenberg parser's make_code() generates colliding 2-letter
     codes for ~16 country pairs (Madagascar/Isle of Man, Canada/Cape Verde,
     Somalia/Soviet Union, etc.). Matching by Code silently cross-pollinates
-    these countries' content. See raw-sources/SQL_SERVER_CLEANUP_PLAN.md.
+    these countries' content.
     """
     total_updated = 0
 

@@ -82,7 +82,14 @@ Not every field exists for every country in every year. The CIA added and remove
 The full-text search index (`CountryFieldsFTS`) uses SQLite's FTS5 extension. FTS5 must be enabled in your SQLite build (it is included by default in Python's `sqlite3` module and most modern SQLite distributions).
 
 ### Database Size
-The database is ~662 MB due to the large volume of text in `CountryFields.Content` and `FieldValues.SourceFragment`. Queries that scan the full `CountryFields` table without index support may be slow. Always filter by `Year`, `FieldName`, or use the FTS index for text search.
+The database is ~753 MB due to the large volume of text in `CountryFields.Content` and `FieldValues.SourceFragment`. Queries that scan the full `CountryFields` table without index support may be slow. Always filter by `Year`, `FieldName`, or use the FTS index for text search.
 
 ### No Foreign Key Enforcement
 SQLite does not enforce foreign keys by default. Run `PRAGMA foreign_keys = ON;` if you need FK constraint checking in your session.
+
+## 1971-1989 print issues (v4.0)
+
+- These years were read by OCR from scanned books, so misread characters remain, mostly in small-type numbers.
+- 1971 and 1973-1979 have two issues a year. `Countries` holds the main one; the other is in `AltCountries`.
+- 58 entries were cut from the released 1971-1974 scans and are listed in `WithheldEntries`.
+- Text fields only; maps, flags and page images are not in the database.

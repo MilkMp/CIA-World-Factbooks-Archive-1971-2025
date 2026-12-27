@@ -7,7 +7,7 @@ Factbook edition from 1990 to 2025, as the bytes the parsers consumed.
 
 ## Download the data
 
-> **All 38 raw source files (2.98 GB) are in the [`raw-sources-v1` GitHub Release](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/releases/tag/raw-sources-v1).**
+> **All 38 raw source files (2.98 GB) are in the [`raw-sources-v1` GitHub Release](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/releases/tag/raw-sources-v1).**
 >
 > Click → scroll to Assets → download what you want. Each year is its own
 > file (5 MB to 367 MB per year). You don't need the whole 3 GB.
@@ -36,7 +36,6 @@ Before you trust the raw bytes, see how we proved they produced `factbook.db`:
 | **[`L3B_REPORT.md`](L3B_REPORT.md)** | Same diff against the legacy SQL Server mirror. Surfaced real data drift in SQL Server (not in the raw files or SQLite). |
 | **[`MANIFEST.json`](MANIFEST.json)** | SHA256 hash + upstream URL (Wayback timestamp, Gutenberg ebook ID, or upstream commit hash) for every file. |
 | **[`INDEX.xlsx`](INDEX.xlsx)** | Browsable spreadsheet view of the same — open in Excel/LibreOffice. |
-| [`SQL_SERVER_CLEANUP_PLAN.md`](SQL_SERVER_CLEANUP_PLAN.md) | Separate operational plan for the SQL Server drift the validation surfaced. Not required reading for raw-sources users. |
 
 The Release bundle includes copies of `README.md`, `MANIFEST.json`, and
 `INDEX.xlsx` so they ship alongside the data; the validation reports stay
@@ -75,7 +74,7 @@ Total: 38 binary files, 2.98 GB.
 Every file's exact upstream URL (with Wayback timestamp, Gutenberg ebook ID,
 or upstream commit hash) is in `MANIFEST.json`. The bundle is reproducible
 end-to-end from those URLs via
-[scripts/fetch_raw_sources.py](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/blob/main/scripts/fetch_raw_sources.py)
+[scripts/fetch_raw_sources.py](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/blob/main/scripts/fetch_raw_sources.py)
 in the main repo.
 
 ## Two special notes
@@ -128,7 +127,7 @@ validator behavior and downstream curation, but its categories mix rows and
 keys. A corrected rerun is needed for a precise residual count. Full methodology
 and results:
 
-[raw-sources/VALIDATION.md](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/blob/main/raw-sources/VALIDATION.md)
+[raw-sources/VALIDATION.md](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/blob/main/raw-sources/VALIDATION.md)
 
 ## How this maps to the database
 
@@ -180,6 +179,6 @@ latest version.
 ## Questions / discussion
 
 This bundle was produced in response to
-[Discussion #30](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/discussions/30).
+[Discussion #30](https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/discussions/30).
 Open an issue or discussion for questions about specific years, formats, or
 data provenance.

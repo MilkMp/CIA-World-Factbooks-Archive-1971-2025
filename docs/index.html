@@ -3,20 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CIA World Factbooks Archive 1990-2025</title>
-<meta name="description" content="CIA World Factbook archive spanning 36 editions (1990-2025), with source documentation, a dated executive summary, and a full methods report.">
+<title>CIA World Factbooks Archive 1971-2025</title>
+<meta name="description" content="CIA World Factbook archive spanning 63 editions across 55 years (1971-2025), with source documentation, a dated executive summary, and a full methods report.">
 <meta name="keywords" content="CIA World Factbook, CIA Factbook, world factbook archive, geopolitical data, OSINT, open source intelligence, country data, SQL Server, ETL, data archive, public domain">
-<meta property="og:title" content="CIA World Factbooks Archive 1990-2025">
+<meta property="og:title" content="CIA World Factbook Archive 1971-2025">
 <meta property="og:description" content="36 CIA World Factbook editions preserved with source documentation, an executive summary, and a full methods report.">
-<meta property="og:image" content="https://milkmp.github.io/CIA-World-Factbooks-Archive-1990-2025/screenshots/homepage.png">
-<meta property="og:url" content="https://milkmp.github.io/CIA-World-Factbooks-Archive-1990-2025/">
+<meta property="og:image" content="https://milkmp.github.io/CIA-World-Factbooks-Archive-1971-2025/screenshots/homepage.png">
+<meta property="og:url" content="https://milkmp.github.io/CIA-World-Factbooks-Archive-1971-2025/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CIA World Factbooks Archive">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="CIA World Factbooks Archive 1990-2025">
+<meta name="twitter:title" content="CIA World Factbook Archive 1971-2025">
 <meta name="twitter:description" content="36 CIA World Factbook editions with source documentation, an executive summary, and a full methods report.">
-<meta name="twitter:image" content="https://milkmp.github.io/CIA-World-Factbooks-Archive-1990-2025/screenshots/homepage.png">
-<link rel="canonical" href="https://milkmp.github.io/CIA-World-Factbooks-Archive-1990-2025/">
+<meta name="twitter:image" content="https://milkmp.github.io/CIA-World-Factbooks-Archive-1971-2025/screenshots/homepage.png">
+<link rel="canonical" href="https://milkmp.github.io/CIA-World-Factbooks-Archive-1971-2025/">
 <style>
 /* Core reset */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -414,11 +414,11 @@ footer a:hover { text-decoration: underline; color: #8F99A8; }
     <a href="javascript:void(0)" onclick="showTab('countries')" id="nav-countries">Country Dictionary</a>
 
     <div class="nav-section">Reference</div>
-    <a href="https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025" target="_blank">GitHub Repository</a>
-    <a href="CIA_Factbook_Archive_Executive_Summary.pdf">Executive Summary</a>
-    <a href="PROJECT_REPORT_FULL_2026-10-03.pdf">Full Project Report</a>
-    <a href="https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/releases" target="_blank">Download Data</a>
-    <a href="https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/blob/main/etl/structured_parsing/DESIGN.md" target="_blank">Structured Parsing</a>
+    <a href="https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025" target="_blank">GitHub Repository</a>
+    <a href="https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/blob/main/archive/1990-2025-v3.5/CIA_Factbook_Archive_Executive_Summary.pdf">Executive Summary</a>
+    <a href="https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/blob/main/archive/1990-2025-v3.5/PROJECT_REPORT_FULL_2026-10-03.pdf">Full Project Report</a>
+    <a href="https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/releases" target="_blank">Download Data</a>
+    <a href="https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/blob/main/etl/structured_parsing/DESIGN.md" target="_blank">Structured Parsing</a>
   </nav>
 
   <main class="main-content">
@@ -431,13 +431,13 @@ footer a:hover { text-decoration: underline; color: #8F99A8; }
       <div class="page-header">
         <div class="doc-id">UNCLASSIFIED // OPEN SOURCE INTELLIGENCE ARCHIVE</div>
         <h1>CIA World Factbook 1990 &ndash; 2025</h1>
-        <div class="subtitle">36 years of geopolitical intelligence preserved and structured for analysis.</div>
+        <div class="subtitle">55 years of the CIA World Factbook, 1971-2025, preserved and structured for analysis.</div>
       </div>
 
       <div class="report-note">
         <strong>Updated research reports (3 October 2026).</strong>
-        Read the <a href="CIA_Factbook_Archive_Executive_Summary.pdf">executive summary</a>
-        or the <a href="PROJECT_REPORT_FULL_2026-10-03.pdf">full project report</a>
+        Read the <a href="https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/blob/main/archive/1990-2025-v3.5/CIA_Factbook_Archive_Executive_Summary.pdf">executive summary</a>
+        or the <a href="https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/blob/main/archive/1990-2025-v3.5/PROJECT_REPORT_FULL_2026-10-03.pdf">full project report</a>
         for dated archive counts, methods, validation limits, and the offline app.
         The figures and country list below document the earlier v3.5 release snapshot.
         The archive's final CIA digital edition is labeled 2025; a commercial 2026–27 book title
@@ -484,7 +484,7 @@ footer a:hover { text-decoration: underline; color: #8F99A8; }
         <hr class="sec-rule">
       </div>
 
-      <p>The CIA World Factbook was published continuously from 1962 until its discontinuation on February 4, 2026. This archive preserves selected source snapshots for 36 editions labeled 1990 to 2025. The current archive is distributed as SQLite; the SQL Server examples on this documentation page describe an earlier release workflow.</p>
+      <p>The CIA World Factbook was published continuously from 1962 until its discontinuation on February 4, 2026. This archive preserves 63 editions from 1971 to 2025: 27 printed editions (1971 to 1989, read from scans) and 36 digital editions labeled 1990 to 2025. Figures further down this page that mention 36 editions describe the 1990 to 2025 digital part. The current archive is distributed as SQLite; the SQL Server examples on this documentation page describe an earlier release workflow.</p>
       <p>Data was collected from three sources: Project Gutenberg and CIA original text files (1990s plain text editions), the Wayback Machine (2000-2020 HTML archives), and the <a href="https://github.com/factbook/cache.factbook.json" target="_blank">factbook/cache.factbook.json</a> GitHub repository (2021-2025 JSON snapshots).</p>
 
       <table class="data-table">
@@ -612,8 +612,8 @@ footer a:hover { text-decoration: underline; color: #8F99A8; }
       </div>
 
       <div style="margin: 24px 0; display: flex; gap: 12px; flex-wrap: wrap;">
-        <a href="https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025" target="_blank" class="btn btn-primary">View on GitHub</a>
-        <a href="https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/releases" target="_blank" class="btn">Download Data</a>
+        <a href="https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025" target="_blank" class="btn btn-primary">View on GitHub</a>
+        <a href="https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/releases" target="_blank" class="btn">Download Data</a>
       </div>
 
       <hr class="doc-rule">
@@ -652,7 +652,7 @@ footer a:hover { text-decoration: underline; color: #8F99A8; }
 
       <div style="margin: 16px 0 20px; padding: 16px 20px; background: #1C2127; border: 1px solid #2F343C; border-left: 4px solid #51CF66; border-radius: 4px; font-size: 0.85rem; color: #8F99A8; line-height: 1.8;">
         <strong style="color: #C5CBD3;">New queries enabled:</strong> Land vs water area, male vs female life expectancy, age structure brackets (0-14, 15-64, 65+), budget revenues vs expenditures, dependency ratios (youth/elderly), urbanization rate, elevation extremes, land use composition, multi-year GDP/inflation/unemployment breakdowns, and more.<br><br>
-        <strong style="color: #C5CBD3;">Download:</strong> <a href="https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/releases/tag/v3.5" target="_blank" style="color:#4A9EFF;">factbook.db (~662 MB) from Release v3.5</a> &mdash; single self-contained database<br>
+        <strong style="color: #C5CBD3;">Download:</strong> <a href="https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/releases/tag/v4.0" target="_blank" style="color:#4A9EFF;">factbook.db (~753 MB) from Release v4.0</a> &mdash; single self-contained database<br>
         <strong style="color: #C5CBD3;">Live dashboard:</strong> <a href="https://worldfactbookarchive.org/analysis/structured-data" target="_blank" style="color:#4A9EFF;">worldfactbookarchive.org/analysis/structured-data</a> &mdash; interactive charts with SQL and source data tabs
       </div>
 
@@ -800,7 +800,7 @@ footer a:hover { text-decoration: underline; color: #8F99A8; }
       </div>
 
       <div style="margin: 0 0 20px; font-size: 0.88rem; color: #8F99A8; line-height: 2;">
-        &bull; <strong style="color: #C5CBD3;">StarDict dictionaries</strong> &mdash; 36 offline dictionaries (1990-2025) for <a href="https://koreader.rocks/" target="_blank" style="color:#4A9EFF;">KOReader</a>, <a href="https://xiaoyifang.github.io/goldendict-ng/" target="_blank" style="color:#4A9EFF;">GoldenDict-ng</a>, and other StarDict-compatible apps. ~2.1M entries in per-field format. <a href="https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/releases/tag/v3.5-stardict" target="_blank" style="color:#4A9EFF;">Download</a><br>
+        &bull; <strong style="color: #C5CBD3;">StarDict dictionaries</strong> &mdash; 36 offline dictionaries (1990-2025) for <a href="https://koreader.rocks/" target="_blank" style="color:#4A9EFF;">KOReader</a>, <a href="https://xiaoyifang.github.io/goldendict-ng/" target="_blank" style="color:#4A9EFF;">GoldenDict-ng</a>, and other StarDict-compatible apps. ~2.1M entries in per-field format. <a href="https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/releases/tag/v3.5-stardict" target="_blank" style="color:#4A9EFF;">Download</a><br>
         &bull; <strong style="color: #C5CBD3;">Dashboard builder</strong> &mdash; Custom analytical dashboards with drag-and-drop chart layout<br>
         &bull; <strong style="color: #C5CBD3;">Analytics redesign</strong> &mdash; Traffic, audience, and security monitoring with the Dark Intelligence theme
       </div>
@@ -865,10 +865,10 @@ footer a:hover { text-decoration: underline; color: #8F99A8; }
 </div>
 
 <footer>
-  CIA World Factbooks Archive 1990-2025 &mdash; A preservation project
+  CIA World Factbook Archive 1971-2025 &mdash; A preservation project
   <br>
-  <a href="https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025" target="_blank">GitHub</a>
-  <a href="https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/releases" target="_blank">Releases</a>
+  <a href="https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025" target="_blank">GitHub</a>
+  <a href="https://github.com/MilkMp/CIA-World-Factbooks-Archive-1971-2025/releases" target="_blank">Releases</a>
   <br style="margin-top: 6px;">
   <span style="display: inline-block; margin-top: 6px;">The CIA World Factbook was discontinued on February 4, 2026</span>
 </footer>

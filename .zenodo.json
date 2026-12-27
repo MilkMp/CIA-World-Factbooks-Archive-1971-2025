@@ -1,6 +1,6 @@
 {
-  "title": "CIA World Factbook Archive (1990-2025)",
-  "description": "Complete archive of the CIA World Factbook from 1990 to 2025, preserving 36 years of geopolitical data across 281 entities with 1,071,603 data fields and 1,775,588 structured sub-values. Includes SQLite database, StarDict dictionaries, and a live web application.",
+  "title": "CIA World Factbook Archive 1971-2025",
+  "description": "Structured archive of the CIA World Factbook from 1971 to 2025: 63 editions over 55 years (27 print issues from 1971-1989 read from released scans, and 36 annual digital editions from 1990-2025), 294 entities, 14,692 edition entries, 1,302,004 data fields and 1,859,837 structured sub-values in one SQLite database. Text fields only; no scan images or PDFs. An optional research database records how the 1971-1989 print issues were read and corrected.",
   "creators": [
     {
       "name": "Milkovich, Milan",
@@ -9,7 +9,7 @@
   ],
   "upload_type": "dataset",
   "access_right": "open",
-  "license": "CC-BY-4.0",
+  "license": "CC0-1.0",
   "keywords": [
     "CIA World Factbook",
     "geopolitical data",
@@ -18,6 +18,8 @@
     "OSINT",
     "archive",
     "SQLite",
-    "StarDict"
-  ]
+    "Cold War",
+    "historical statistics"
+  ],
+  "version": "4.0"
 }
