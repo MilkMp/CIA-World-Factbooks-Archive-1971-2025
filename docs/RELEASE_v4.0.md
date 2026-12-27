@@ -28,7 +28,7 @@
 
 ## How the print years were made
 
-The 1971-1989 editions exist only as scanned books. Each issue was read by OCR, split into entries and fields, and checked in several review rounds against the page images. Every print field carries the scan it came from and its page number (`PrintFieldSources.SourceID`, `PDFPage`), so any value can be checked against the printed page. Scans are not part of this release; the source list links to the CIA Reading Room (CREST), the Internet Archive and HathiTrust copies. See [METHODOLOGY.md](METHODOLOGY.md#print-editions-1971-1989).
+The 1971-1989 editions exist only as scanned books. Each issue was read by OCR, split into entries and fields, and checked in several review rounds against the page images. Every print field carries the scan it came from and its page number (`PrintFieldSources.SourceID`, `PDFPage`), so any value can be checked against the printed page. Scans are not part of this release; the source list links to the CIA Reading Room (CREST), the Internet Archive and HathiTrust copies. See [METHODOLOGY.md](METHODOLOGY.md#9-the-1971-1989-print-issues-v40).
 ## Things to know before you use the print years
 
 - **Two issues in some years.** 1971 and 1973-1979 have two issues each. `Countries` holds one main issue per year (December 1971; July for 1973-1979), and the other issue is in `AltCountries`. The view `AllCountries` gives both. Queries on `Countries` therefore still return one entry per country per year.
@@ -67,7 +67,7 @@ The repository's integrity script gives the same five known findings for 1990-20
 **About the research file.** Optional research database for the 1971-1989 print issues (252 MB, one file). It holds text and records only: 240,498 print fields as the website shows them, how each was read from the page (source document, page, printed caption, column and line, review status), 114,004 reviewed corrections with reasons, and the list of public source documents. No scans, images or page text. A small share of its field text differs from `factbook.db`, which also carries later checked fixes.
 
 ```sh
-sha256sum -c SHA256SUMS.txt
+sha256sum -c --ignore-missing SHA256SUMS.txt
 gunzip factbook.db.gz
 ```
 
